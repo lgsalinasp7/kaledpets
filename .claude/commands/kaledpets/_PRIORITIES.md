@@ -18,23 +18,25 @@
 
 ## Ola 0 — Setup e Infraestructura (ACTIVO)
 
+> Planes detallados en `C:\KaledPets\plan\` — ejecutar en orden con Codex.
+
 ### P0 — Bloqueante
 
-| ID | Tarea | Agente | Estado | Notas |
+| ID | Tarea | Agente | Plan | Estado |
 |---|---|---|---|---|
-| 0.1 | Scaffold Next.js 16 + configurar CLAUDE.md + agentes | Dev | TODO | Base del proyecto |
-| 0.2 | Crear proyecto en Neon + schema inicial Prisma | Dev/Infra | TODO | Control plane primero |
-| 0.3 | Crear proyecto en Vercel + env vars | Infra | TODO | Vinculado a GitHub |
-| 0.4 | Configurar autenticacion (JWT + httpOnly cookies) | Dev | TODO | Base seguridad |
-| 0.5 | Middleware multi-tenant (subdominio → tenantId) | Dev | TODO | Core architecture |
+| 0.1 | Scaffold Next.js 16 | Dev | `plan/01-scaffold-nextjs.md` | DONE |
+| 0.2 | Neon + schema Prisma | Dev | `plan/02-neon-prisma.md` | TODO |
+| 0.3 | Vercel project setup | Infra | `plan/03-vercel-setup.md` | TODO |
+| 0.4 | Auth JWT + httpOnly cookies | Dev | `plan/04-auth-jwt.md` | TODO |
+| 0.5 | Middleware multi-tenant | Dev | `plan/05-middleware-multitenant.md` | TODO |
 
 ### P1 — Alta prioridad
 
-| ID | Tarea | Agente | Estado | Notas |
+| ID | Tarea | Agente | Plan | Estado |
 |---|---|---|---|---|
-| 0.6 | Seed tenant demo + usuario admin | Dev | TODO | Para desarrollo local |
-| 0.7 | Layout principal (sidebar + header) con brand #534AB7 | Dev | TODO | Shell de la app |
-| 0.8 | Configurar Notion DBs para KaledPets | PO | TODO | Backlog + Bugs |
+| 0.6 | Seed demo tenant | Dev | `plan/06-seed-demo.md` | TODO |
+| 0.7 | Layout shell (sidebar + header) | Dev | `plan/07-layout-shell.md` | TODO |
+| 0.8 | Configurar Notion DBs | PO | — | DONE |
 
 ---
 

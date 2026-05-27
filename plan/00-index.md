@@ -10,13 +10,13 @@
 
 | Plan | Title | Agent | Prerequisite | Status |
 |---|---|---|---|---|
-| 01 | Scaffold Next.js 16 | Dev | None | Defined |
+| 01 | Scaffold Next.js 16 | Dev | None | Completed |
 | 02 | Neon + Prisma Schema | Dev | Plan 01 | Defined |
 | 03 | Vercel Project Setup | Infra | Plan 01 | Defined |
 | 04 | Auth JWT + Cookies | Dev | Plan 02 | Defined |
 | 05 | Middleware Multi-tenant | Dev | Plan 04 | Defined |
-| 06 | Seed Demo Tenant | Dev | Plan 02 | Pending document |
-| 07 | Layout Shell | Dev | Plan 04, 05 | Pending document |
+| 06 | Seed Demo Tenant | Dev | Plan 02 | Defined |
+| 07 | Layout Shell | Dev | Plan 04, 05 | Defined |
 
 ## Existing plan files
 
@@ -25,6 +25,8 @@
 - `plan/03-vercel-setup.md`
 - `plan/04-auth-jwt.md`
 - `plan/05-middleware-multitenant.md`
+- `plan/06-seed-demo.md`
+- `plan/07-layout-shell.md`
 
 ## Final target structure
 
