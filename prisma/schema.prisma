@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -12,4 +6,386 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+// ================================================================
+// ENUMS
+// ================================================================
+
+enum Plan {
+  FREE
+  STARTER
+  PRO
+  ENTERPRISE
+}
+
+enum TenantStatus {
+  PENDIENTE
+  ACTIVO
+  SUSPENDIDO
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  RECEPCION
+  VETERINARIO
+  GROOMER
+}
+
+enum Especie {
+  PERRO
+  GATO
+  AVE
+  CONEJO
+  HAMSTER
+  REPTIL
+  OTRO
+}
+
+enum Sexo {
+  MACHO
+  HEMBRA
+}
+
+enum EstadoCita {
+  PENDIENTE
+  CONFIRMADO
+  EN_CURSO
+  COMPLETADO
+  CANCELADO
+}
+
+enum EstadoGuarderia {
+  ACTIVA
+  FINALIZA_HOY
+  RETRASADA
+  COMPLETADA
+}
+
+enum TipoRecordatorio {
+  VACUNA
+  DESPARASITACION
+  CONTROL_PESO
+  APLICACION_PIPETA
+  VISITA
+  GROOMING
+  OTRO
+}
+
+enum CategoriaServicio {
+  CLINICA
+  PREVENCION
+  IMAGENOLOGIA
+  GROOMING
+  CIRUGIA
+  GUARDERIA
+  OTRO
+}
+
+// ================================================================
+// CONTROL PLANE — tablas globales (todos los tenants)
+// ================================================================
+
+model Tenant {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  name        String
+  razonSocial String?
+  rut         String?
+  plan        Plan         @default(FREE)
+  status      TenantStatus @default(PENDIENTE)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  memberships Membership[]
+  settings    TenantSettings?
+
+  @@map("tenants")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  foto         String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships Membership[]
+
+  @@map("users")
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  userId    String
+  tenantId  String
+  role      Role
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tenantId])
+  @@index([tenantId])
+  @@map("memberships")
+}
+
+model TenantSettings {
+  id                 String   @id @default(cuid())
+  tenantId           String   @unique
+  logoUrl            String?
+  direccion          String?
+  telefono           String?
+  email              String?
+  zonaHoraria        String   @default("America/Bogota")
+  moneda             String   @default("COP")
+  capacidadGuarderia Int      @default(20)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("tenant_settings")
+}
+
+// ================================================================
+// BUSINESS MODELS — todos con tenantId (aislamiento por tenant)
+// ================================================================
+
+model Dueno {
+  id        String   @id @default(cuid())
+  tenantId  String
+  nombre    String
+  telefono  String?
+  email     String?
+  foto      String?
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  mascotas Mascota[]
+
+  @@index([tenantId])
+  @@index([tenantId, nombre])
+  @@map("duenos")
+}
+
+model Mascota {
+  id              String    @id @default(cuid())
+  tenantId        String
+  duenoId         String
+  numero          String?
+  nombre          String
+  especie         Especie
+  raza            String?
+  sexo            Sexo?
+  castrado        Boolean?
+  fechaNacimiento DateTime?
+  pesoKg          Float?
+  foto            String?
+  alertas         String[]
+  notas           String?
+  activo          Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  dueno         Dueno           @relation(fields: [duenoId], references: [id])
+  visitas       Visita[]
+  guarderia     GuarderiaStay[]
+  recordatorios Recordatorio[]
+  citas         Cita[]
+
+  @@index([tenantId])
+  @@index([tenantId, nombre])
+  @@map("mascotas")
+}
+
+model Visita {
+  id            String   @id @default(cuid())
+  tenantId      String
+  mascotaId     String
+  veterinarioId String?
+  fecha         DateTime @default(now())
+  motivo        String
+  diagnostico   String?
+  tratamiento   String?
+  pesoKg        Float?
+  temperatura   Float?
+  notas         String?
+  descuentoCOP  Int      @default(0)
+  totalCOP      Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  mascota   Mascota          @relation(fields: [mascotaId], references: [id], onDelete: Cascade)
+  servicios VisitaServicio[]
+
+  @@index([tenantId])
+  @@index([mascotaId])
+  @@map("visitas")
+}
+
+model VisitaServicio {
+  id             String @id @default(cuid())
+  visitaId       String
+  servicioId     String
+  cantidad       Int    @default(1)
+  precioUnitario Int
+  subtotalCOP    Int
+
+  visita   Visita           @relation(fields: [visitaId], references: [id], onDelete: Cascade)
+  servicio CatalogoServicio @relation(fields: [servicioId], references: [id])
+
+  @@map("visita_servicios")
+}
+
+model GuarderiaStay {
+  id               String          @id @default(cuid())
+  tenantId         String
+  mascotaId        String
+  checkIn          DateTime
+  checkOutEsperado DateTime?
+  checkOutReal     DateTime?
+  espacioNum       Int?
+  status           EstadoGuarderia @default(ACTIVA)
+  tarifaDiaria     Int
+  extraCOP         Int             @default(0)
+  totalCOP         Int             @default(0)
+  notas            String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  mascota Mascota @relation(fields: [mascotaId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([tenantId, checkIn])
+  @@map("guarderia_stays")
+}
+
+model Cita {
+  id         String     @id @default(cuid())
+  tenantId   String
+  mascotaId  String?
+  asignadoId String?
+  titulo     String
+  tipo       String
+  sala       String?
+  duracion   Int?
+  inicio     DateTime
+  fin        DateTime
+  estado     EstadoCita @default(PENDIENTE)
+  notas      String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  mascota Mascota? @relation(fields: [mascotaId], references: [id])
+
+  @@index([tenantId])
+  @@index([tenantId, inicio])
+  @@map("citas")
+}
+
+model Recordatorio {
+  id        String           @id @default(cuid())
+  tenantId  String
+  mascotaId String
+  tipo      TipoRecordatorio
+  titulo    String
+  fechaProg DateTime
+  enviado   Boolean          @default(false)
+  notas     String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  mascota Mascota @relation(fields: [mascotaId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([tenantId, fechaProg])
+  @@map("recordatorios")
+}
+
+model CatalogoServicio {
+  id          String            @id @default(cuid())
+  tenantId    String
+  nombre      String
+  descripcion String?
+  categoria   CategoriaServicio
+  precioCOP   Int
+  duracion    Int?
+  rolAsignado String?
+  activo      Boolean           @default(true)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  visitaServicios VisitaServicio[]
+
+  @@index([tenantId])
+  @@map("catalogo_servicios")
+}
+
+// ================================================================
+// FASE 2 — Inventario y POS (modelos stub, activar en Ola 2)
+// ================================================================
+
+enum CategoriaProducto {
+  ALIMENTACION
+  ACCESORIOS
+  HIGIENE
+  FARMACIA
+  JUGUETES
+  OTRO
+}
+
+model Producto {
+  id          String            @id @default(cuid())
+  tenantId    String
+  nombre      String
+  descripcion String?
+  categoria   CategoriaProducto
+  precioCOP   Int
+  stock       Int               @default(0)
+  imagen      String?
+  activo      Boolean           @default(true)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  ventaItems VentaItem[]
+
+  @@index([tenantId])
+  @@map("productos")
+}
+
+model Venta {
+  id          String   @id @default(cuid())
+  tenantId    String
+  cajeroId    String?
+  subtotalCOP Int
+  ivaCOP      Int      @default(0)
+  totalCOP    Int
+  notas       String?
+  createdAt   DateTime @default(now())
+
+  items VentaItem[]
+
+  @@index([tenantId])
+  @@map("ventas")
+}
+
+model VentaItem {
+  id             String @id @default(cuid())
+  ventaId        String
+  productoId     String
+  cantidad       Int    @default(1)
+  precioUnitario Int
+  subtotalCOP    Int
+
+  venta    Venta    @relation(fields: [ventaId], references: [id], onDelete: Cascade)
+  producto Producto @relation(fields: [productoId], references: [id])
+
+  @@map("venta_items")
 }

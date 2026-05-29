@@ -37,3 +37,5 @@ Thumbs.db
 .turbo
 
 /src/generated/prisma
+
+.vercel

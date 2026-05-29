@@ -5,9 +5,9 @@
 
 ## Estado General
 
-**Fase**: Pre-desarrollo — Sprint 0 iniciando
+**Fase**: Sprint 0 en curso
 **Sprint actual**: Sprint 0 (infraestructura + setup)
-**Proxima meta**: Scaffold Next.js 16 en `C:\KaledPets\` con git init + primer commit
+**Proxima meta**: Conectar Neon DB + ejecutar `prisma db push` (tarea 0.2)
 
 ## Contexto para agentes
 
@@ -25,7 +25,7 @@
 | ID | Tarea | Agente | Plan | Estado |
 |---|---|---|---|---|
 | 0.1 | Scaffold Next.js 16 | Dev | `plan/01-scaffold-nextjs.md` | DONE |
-| 0.2 | Neon + schema Prisma | Dev | `plan/02-neon-prisma.md` | TODO |
+| 0.2 | Neon + schema Prisma | Dev | `plan/02-neon-prisma.md` | IN-PROGRESS (schema listo, falta Neon + db push) |
 | 0.3 | Vercel project setup | Infra | `plan/03-vercel-setup.md` | TODO |
 | 0.4 | Auth JWT + httpOnly cookies | Dev | `plan/04-auth-jwt.md` | TODO |
 | 0.5 | Middleware multi-tenant | Dev | `plan/05-middleware-multitenant.md` | TODO |
@@ -68,6 +68,9 @@
 | 2026-05-27 | Grooming: multiplicadores por tamano (1x / 1.3x / 1.6x / 2.0x) | Definido en spec Visily |
 | 2026-05-27 | Repo Next.js en `C:\KaledPets\` (raiz, no subcarpeta) | Decision Luis sesion PO |
 | 2026-05-27 | Exports Visily en `C:\KaledPets\visily\` para todos los 9 modulos | Listos para usar en Ola 1 |
+| 2026-05-27 | Schema Prisma v2: 9 enums + 15 modelos (4 control plane + 8 negocio Fase 1 + 3 Fase 2 stub) | Revisados todos los 11 exports Visily |
+| 2026-05-27 | Precios guarderia en COP (no USD): $50K-$80K / 24h segun peso | Visily define COP, schema usa Int COP |
+| 2026-05-27 | Visily export React > JPG para derivar schema (nombres exactos, tipos de input) | Confirmado en sesion PO |
 
 ---
 
