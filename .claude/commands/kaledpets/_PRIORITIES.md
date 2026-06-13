@@ -40,21 +40,70 @@
 
 ---
 
+## Sistema de Trabajo con Estudiantes KaledAcademy
+
+> Activado: 2026-06-13 | Luis hace infra completa, estudiantes implementan las vistas (Ola 1).
+
+### Roles
+
+| Rol | Responsabilidad |
+|---|---|
+| Luis (Tech Lead) | Infra: Vercel, Neon, Auth, Middleware, Seed, Layout shell. Reviewer y ÚNICO merger a develop/main. |
+| Estudiante A | 3 módulos UI: Dashboard + Mascotas + Recordatorios |
+| Estudiante B | 3 módulos UI: Visitas + Guardería + Configuración Tenant |
+| Estudiante C | 3 módulos UI: Agenda + Catálogo Admin + Super Admin |
+
+> **Nombres de estudiantes**: pendiente — Luis confirma antes de crear ramas y labels GitHub.
+
+### Git Flow
+
+```
+main        (PROD — solo Luis mergea)
+develop     (DEV  — solo Luis mergea)
+└── dev/{nombre}/{tarea}   ← 1 rama por estudiante por módulo
+```
+
+### Pasos de infra que Luis completa antes de invitar estudiantes
+
+| Paso | Tarea | Estado |
+|---|---|---|
+| I.1 | GitHub repo privado + ramas main/develop + branch protection | Pendiente |
+| I.2 | 2 proyectos Vercel: kaledpets-prod (→main) + kaledpets-dev (→develop) | Pendiente |
+| I.3 | 2 Neon DBs: kaledpets-prod + kaledpets-dev | Pendiente |
+| I.4 | Env vars Vercel (DATABASE_URL, JWT_SECRET) en ambos proyectos | Pendiente |
+| I.5 | Plan 02: prisma db push en ambas DBs | En progreso (schema listo) |
+| I.6 | Plan 04: Auth JWT + httpOnly cookies | Pendiente |
+| I.7 | Plan 05: Middleware multi-tenant | Pendiente |
+| I.8 | Plan 06: Seed demo tenant | Pendiente |
+| I.9 | Plan 07: Layout shell (sidebar + header) | Pendiente |
+| I.10 | GitHub Projects board: columnas + labels + automatizaciones | Pendiente |
+| I.11 | Invitar estudiantes al repo (GitHub collaborators, rol: Write) | Pendiente |
+| I.12 | Crear ramas dev/{nombre}/{primer-modulo} + TASK.md por estudiante | Pendiente |
+
+### Sistema TASK.md
+
+Al crear una rama para estudiante: `cp .claude/templates/TASK.md .claude/TASK.md` → llenar → push.
+El skill `/kaledpets:dev` detecta al estudiante del nombre de rama y carga este archivo automáticamente.
+
+---
+
 ## Ola 1 — MVP Core (PENDIENTE)
 
 ### Modulos por implementar (Fase 1)
 
-| ID | Modulo | Agente | Estado | Prioridad |
-|---|---|---|---|---|
-| 1.1 | Dashboard | Dev | TODO | P0 |
-| 1.2 | Mascotas (listado + ficha + modal nueva) | Dev | TODO | P0 |
-| 1.3 | Visitas / Cotizador | Dev | TODO | P1 |
-| 1.4 | Guarderia (check-in/out + espacios) | Dev | TODO | P1 |
-| 1.5 | Agenda (calendario citas) | Dev | TODO | P1 |
-| 1.6 | Recordatorios | Dev | TODO | P2 |
-| 1.7 | Catalogo Admin (servicios + precios grooming) | Dev | TODO | P1 |
-| 1.8 | Configuracion del Tenant | Dev | TODO | P2 |
-| 1.9 | Panel Super Admin | Dev | TODO | P2 |
+| ID | Modulo | Estudiante | Rama | Estado | Prioridad |
+|---|---|---|---|---|---|
+| 1.1 | Dashboard | [A] | dev/[A]/feat-dashboard | TODO | P0 |
+| 1.2 | Mascotas (listado + ficha + modal nueva) | [A] | dev/[A]/feat-mascotas | TODO | P0 |
+| 1.3 | Visitas / Cotizador | [B] | dev/[B]/feat-visitas | TODO | P1 |
+| 1.4 | Guarderia (check-in/out + espacios) | [B] | dev/[B]/feat-guarderia | TODO | P1 |
+| 1.5 | Agenda (calendario citas) | [C] | dev/[C]/feat-agenda | TODO | P1 |
+| 1.6 | Recordatorios | [A] | dev/[A]/feat-recordatorios | TODO | P2 |
+| 1.7 | Catalogo Admin (servicios + precios grooming) | [C] | dev/[C]/feat-catalogo | TODO | P1 |
+| 1.8 | Configuracion del Tenant | [B] | dev/[B]/feat-configuracion | TODO | P2 |
+| 1.9 | Panel Super Admin | [C] | dev/[C]/feat-super-admin | TODO | P2 |
+
+> Nota: [A], [B], [C] = nombres reales pendientes de confirmar con Luis.
 
 ---
 
